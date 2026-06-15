@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budget Challenge: Adding & Subtracting Integers</title>
+<style>
+  :root {
+    --black: #1f2937;
+    --red: #2f9e8f;
+    --red-dark: #22756a;
+    --white: #ffffff;
+    --gray-light: #f7f5ef;
+    --gray-mid: #e2ded3;
+    --gray-text: #5c5f66;
+    --green: #1b8a5a;
+    --green-bg: #e7f5ee;
+    --red-bg: #fdeee9;
+    --coral: #d9663b;
+    --coral-dark: #b8512c;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Verdana, Arial, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: var(--gray-light);
+    color: var(--black);
+    padding-bottom: 60px;
+  }
+
+  /* HEADER / LEDGER BAR */
+  .ledger-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--black);
+    color: var(--white);
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .ledger-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ledger-title .dot {
+    width: 12px;
+    height: 12px;
+    background: var(--red);
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .balance-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #aaa;
+  }
+
+  /* PROGRESS TRACKER */
+  .progress-track {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    padding: 14px 16px 0;
+    flex-wrap: wrap;
+  }
+
+  .progress-step {
+    width: 34px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--gray-mid);
+    transition: background 0.3s;
+  }
+
+  .progress-step.done { background: var(--green); }
+  .progress-step.active { background: var(--red); }
+
+  /* MAIN CONTAINER */
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 20px 16px 0;
+  }
+
+  /* SCREEN CARD */
+  .screen {
+    display: none;
+    animation: fadeIn 0.35s ease;
+  }
+
+  .screen.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* WELCOME SCREEN */
+  .welcome-card {
+    background: var(--black);
+    color: var(--white);
+    border-radius: 14px;
+    padding: 36px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .welcome-card::before, .welcome-card::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(47,158,143,0.18);
+  }
+
+  .welcome-card::before {
+    width: 220px; height: 220px;
+    top: -100px; right: -80px;
+  }
+
+  .welcome-card::after {
+    width: 160px; height: 160px;
+    bottom: -90px; left: -60px;
+  }
+
+  .welcome-pill {
+    display: inline-block;
+    background: var(--red);
+    color: var(--white);
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    padding: 6px 18px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .welcome-card h1 {
+    font-size: 2rem;
+    margin: 0 0 12px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .welcome-card p {
+    font-size: 1.05rem;
+    color: #e0e0e0;
+    line-height: 1.6;
+    max-width: 540px;
+    margin: 0 auto 12px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .rules-box {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 20px auto;
+    max-width: 540px;
+    text-align: left;
+    position: relative;
+    z-index: 1;
+  }
+
+  .rules-box h3 {
+    margin: 0 0 8px;
+    font-size: 0.95rem;
+    color: var(--red);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .rules-box ul {
+    margin: 0;
+    padding-left: 20px;
+    line-height: 1.7;
+    font-size: 0.95rem;
+  }
+
+  /* ILLUSTRATION BANNER */
+  .illustration-banner {
+    width: 100%;
+    max-height: 220px;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    background: var(--gray-mid);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .illustration-banner svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* CATEGORY SCREEN */
+  .category-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .category-icon {
+    width: 50px;
+    height: 50px;
+    background: var(--red);
+    color: var(--white);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    flex-shrink: 0;
+  }
+
+  .category-header h2 {
+    margin: 0;
+    font-size: 1.5rem;
+  }
+
+  .category-header .step-label {
+    font-size: 0.8rem;
+    color: var(--gray-text);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .scenario-box {
+    background: var(--white);
+    border-left: 5px solid var(--red);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    line-height: 1.6;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .option-card {
+    background: var(--white);
+    border: 2px solid var(--gray-mid);
+    border-radius: 10px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .option-card:hover {
+    border-color: var(--red);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  }
+
+  .option-card.selected {
+    border-color: var(--red);
+    background: var(--red-bg);
+  }
+
+  .option-title {
+    font-weight: 700;
+    font-size: 1.02rem;
+  }
+
+  .option-desc {
+    font-size: 0.88rem;
+    color: var(--gray-text);
+    line-height: 1.4;
+  }
+
+  .option-amount {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+
+  .option-amount.positive { color: var(--green); }
+  .option-amount.negative { color: var(--coral-dark); }
+
+  /* MATH FEEDBACK BOX */
+  .math-feedback {
+    background: var(--black);
+    color: var(--white);
+    border-radius: 10px;
+    padding: 14px 20px;
+    margin-top: 16px;
+    display: none;
+  }
+
+  .math-feedback.show {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .math-feedback .record-note {
+    font-size: 0.92rem;
+    color: #ccc;
+    text-align: center;
+  }
+
+  /* TWIST SCREEN */
+  .twist-card {
+    background: var(--black);
+    color: var(--white);
+    border-radius: 14px;
+    padding: 30px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .twist-card::before {
+    content: "";
+    position: absolute;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(47,158,143,0.2);
+    top: -90px; left: -70px;
+  }
+
+  .twist-icon-banner {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 10px;
+    position: relative;
+    z-index: 1;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .twist-icon-banner svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .twist-card .twist-pill {
+    display: inline-block;
+    background: var(--red);
+    color: var(--white);
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    padding: 6px 18px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .twist-card h2 {
+    margin: 0 0 10px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .twist-card p {
+    color: #e0e0e0;
+    line-height: 1.6;
+    max-width: 480px;
+    margin: 0 auto 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .twist-amount {
+    font-size: 2rem;
+    font-weight: 700;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 16px;
+  }
+
+  .twist-amount.positive { color: #7fe0ad; }
+  .twist-amount.negative { color: #f3ab85; }
+
+  /* NAV BUTTONS */
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 20px 0 30px;
+    gap: 12px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 13px 28px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-primary {
+    background: var(--red);
+    color: var(--white);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--red-dark);
+  }
+
+  .btn-primary:disabled {
+    background: var(--gray-mid);
+    color: #999;
+    cursor: not-allowed;
+  }
+
+  .btn-dark {
+    background: var(--black);
+    color: var(--white);
+  }
+
+  .btn-dark:hover {
+    background: #333;
+  }
+
+  /* FINAL SCREEN */
+  .final-card {
+    background: var(--black);
+    color: var(--white);
+    border-radius: 14px;
+    padding: 36px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .final-card::before, .final-card::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(47,158,143,0.18);
+  }
+
+  .final-card::before { width: 240px; height: 240px; top: -110px; right: -90px; }
+  .final-card::after { width: 180px; height: 180px; bottom: -100px; left: -70px; }
+
+  .final-card h1 {
+    position: relative;
+    z-index: 1;
+    margin-top: 0;
+  }
+
+  .final-balance {
+    font-size: 3rem;
+    font-weight: 700;
+    margin: 14px 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .final-balance.positive { color: #7fe0ad; }
+  .final-balance.negative { color: #f3ab85; }
+  .final-balance.zero { color: var(--white); }
+
+  .final-status {
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .discussion-box {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 20px auto 0;
+    max-width: 560px;
+    text-align: left;
+    position: relative;
+    z-index: 1;
+  }
+
+  .discussion-box h3 {
+    margin: 0 0 10px;
+    font-size: 0.95rem;
+    color: var(--red);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .discussion-box ol {
+    margin: 0;
+    padding-left: 22px;
+    line-height: 1.8;
+    font-size: 0.98rem;
+  }
+
+  /* SUMMARY TABLE */
+  .summary-table-wrap {
+    margin-top: 24px;
+  }
+
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--white);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+
+  .summary-table th {
+    background: var(--black);
+    color: var(--white);
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .summary-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--gray-mid);
+    font-size: 0.95rem;
+  }
+
+  .summary-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .summary-table .amt-pos { color: var(--green); font-weight: 700; }
+  .summary-table .amt-neg { color: var(--coral-dark); font-weight: 700; }
+
+  .restart-row {
+    text-align: center;
+    margin-top: 24px;
+  }
+
+  @media (max-width: 600px) {
+    .ledger-bar { flex-direction: column; align-items: stretch; }
+    .welcome-card h1, .final-card h1 { font-size: 1.5rem; }
+    .final-balance { font-size: 2.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ledger-bar">
+  <div class="ledger-title"><span class="dot"></span> BUDGET CHALLENGE</div>
+</div>
+
+<div class="progress-track" id="progressTrack"></div>
+
+<div class="container">
+
+  <!-- WELCOME SCREEN -->
+  <div class="screen active" data-screen="welcome">
+    <div class="illustration-banner"><svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+      <rect width="400" height="180" fill="#eef2f1"/>
+      <rect x="0" y="140" width="400" height="40" fill="#dde6e3"/>
+      <ellipse cx="100" cy="120" rx="70" ry="50" fill="#2f9e8f"/>
+      <ellipse cx="115" cy="105" rx="10" ry="8" fill="#1f2937"/>
+      <circle cx="118" cy="103" r="2" fill="#ffffff"/>
+      <rect x="60" y="60" width="14" height="20" rx="3" fill="#2f9e8f"/>
+      <circle cx="220" cy="100" r="34" fill="#fdd35a"/>
+      <text x="220" y="110" text-anchor="middle" font-size="28" font-weight="700" fill="#8a6a10" font-family="Verdana, sans-serif">$</text>
+      <circle cx="270" cy="135" r="22" fill="#fdd35a"/>
+      <text x="270" y="143" text-anchor="middle" font-size="18" font-weight="700" fill="#8a6a10" font-family="Verdana, sans-serif">$</text>
+      <rect x="300" y="40" width="70" height="90" rx="6" fill="#ffffff" stroke="#d9d4c6" stroke-width="2"/>
+      <rect x="312" y="55" width="46" height="6" rx="2" fill="#d9d4c6"/>
+      <rect x="312" y="68" width="46" height="6" rx="2" fill="#d9d4c6"/>
+      <rect x="312" y="81" width="30" height="6" rx="2" fill="#d9d4c6"/>
+      <rect x="312" y="100" width="46" height="10" rx="2" fill="#2f9e8f"/>
+    </svg></div>
+    <div class="welcome-card">
+      <span class="welcome-pill">LESSON ACTIVITY</span>
+      <h1>Welcome to the Budget Challenge!</h1>
+      <p>You're starting your first month of adult life with a balance of <strong>$0</strong>. As you move through each category, you'll choose how to spend and earn your money. Every choice changes your balance, sometimes up, sometimes down.</p>
+      <div class="rules-box">
+        <h3>How it works</h3>
+        <ul>
+          <li>You'll go through <strong>6 categories</strong>: job, house, car, insurance, side job, and expenses.</li>
+          <li>Pick <strong>one option</strong> from each category. Income adds to your balance; costs subtract from it.</li>
+          <li>Watch for <strong>random life events</strong>! Life doesn't always go as planned.</li>
+          <li><strong>On your recording sheet</strong>, write the addition or subtraction equation for every choice and event, then find your new balance.</li>
+          <li>At the end, we'll look at your final balance and talk about what it means.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="nav-row">
+      <div></div>
+      <button class="btn btn-primary" onclick="goToStep(0)">Start the challenge</button>
+    </div>
+  </div>
+
+  <!-- CATEGORY / TWIST SCREENS GENERATED HERE -->
+  <div id="dynamicScreens"></div>
+
+  <!-- FINAL SCREEN -->
+  <div class="screen" data-screen="final">
+    <div class="illustration-banner"><svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+      <rect width="400" height="180" fill="#1f2937"/>
+      <circle cx="200" cy="90" r="48" fill="#fdd35a"/>
+      <rect x="185" y="130" width="30" height="16" fill="#c9a23f"/>
+      <rect x="170" y="146" width="60" height="10" rx="2" fill="#c9a23f"/>
+      <text x="200" y="100" text-anchor="middle" font-size="34" font-weight="700" fill="#8a6a10" font-family="Verdana, sans-serif">$</text>
+      <circle cx="90" cy="60" r="18" fill="#2f9e8f" opacity="0.5"/>
+      <circle cx="320" cy="120" r="24" fill="#2f9e8f" opacity="0.5"/>
+      <circle cx="330" cy="50" r="12" fill="#d9663b" opacity="0.5"/>
+      <circle cx="70" cy="130" r="14" fill="#d9663b" opacity="0.5"/>
+    </svg></div>
+    <div class="final-card">
+      <h1>Your month is complete!</h1>
+      <div class="balance-label" style="position:relative; z-index:1;">Final balance</div>
+      <div class="final-balance zero" id="finalBalance">$0</div>
+      <div class="final-status" id="finalStatus">LET'S TALK ABOUT IT</div>
+      <div class="discussion-box">
+        <h3>Discussion</h3>
+        <ol>
+          <li>Did you end the month with a positive or negative balance? What does that mean in real life?</li>
+          <li>Which choice had the biggest impact on your balance? Was it a planned choice or a random event?</li>
+          <li>If a "twist" pushed you into the negatives, what could you do in real life to recover?</li>
+          <li>Look at your equations. Find one where you added a negative number. What happened to your balance?</li>
+          <li>If you played again, what's ONE choice you'd change to improve your final balance? Why?</li>
+          <li>How does this activity relate to adding and subtracting integers?</li>
+        </ol>
+      </div>
+    </div>
+    <div class="summary-table-wrap">
+      <table class="summary-table" id="summaryTable">
+        <thead>
+          <tr><th>Step</th><th>Choice</th><th>Amount</th></tr>
+        </thead>
+        <tbody id="summaryBody"></tbody>
+      </table>
+    </div>
+    <div class="restart-row">
+      <button class="btn btn-dark" onclick="restartChallenge()">Play again</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ============ ILLUSTRATIONS ============
+  const illustrations = {
+    Job: `<svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+      <rect width="400" height="180" fill="#eef3fb"/>
+      <rect x="0" y="150" width="400" height="30" fill="#dbe6f5"/>
+      <rect x="60" y="60" width="200" height="90" rx="6" fill="#ffffff" stroke="#c7d6ec" stroke-width="2"/>
+      <rect x="60" y="60" width="200" height="14" rx="6" fill="#2f9e8f"/>
+      <rect x="78" y="90" width="60" height="40" rx="3" fill="#e7f5ee"/>
+      <rect x="150" y="90" width="90" height="8" rx="2" fill="#c7d6ec"/>
+      <rect x="150" y="106" width="90" height="8" rx="2" fill="#c7d6ec"/>
+      <rect x="150" y="122" width="60" height="8" rx="2" fill="#c7d6ec"/>
+      <rect x="280" y="40" width="70" height="56" rx="6" fill="#2f9e8f"/>
+      <rect x="305" y="30" width="20" height="12" rx="2" fill="#22756a"/>
+      <rect x="295" y="62" width="40" height="6" rx="2" fill="#ffffff" opacity="0.7"/>
+      <circle cx="100" cy="40" r="16" fill="#fdd35a"/>
+      <rect x="92" y="36" width="16" height="3" fill="#8a6a10"/>
+    </svg>`,
+
+    House: `<svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+      <rect width="400" height="180" fill="#eef2f1"/>
+      <rect x="0" y="150" width="400" height="30" fill="#d8e3de"/>
+      <rect x="120" y="80" width="160" height="80" fill="#ffffff" stroke="#d9d4c6" stroke-width="2"/>
+      <polygon points="110,80 200,30 290,80" fill="#2f9e8f"/>
+      <rect x="160" y="110" width="36" height="50" fill="#22756a"/>
+      <rect x="200" y="100" width="30" height="30" fill="#cfe8e3" stroke="#2f9e8f" stroke-width="2"/>
+      <rect x="240" y="100" width="30" height="30" fill="#cfe8e3" stroke="#2f9e8f" stroke-width="2"/>
+      <rect x="300" y="100" width="40" height="60" fill="#f7f5ef" stroke="#d9d4c6" stroke-width="2"/>
+      <polygon points="295,100 320,75 345,100" fill="#d9663b"/>
+      <rect x="60" y="120" width="34" height="40" fill="#f7f5ef" stroke="#d9d4c6" stroke-width="2"/>
+      <polygon points="55,120 77,100 99,120" fill="#d9663b"/>
+    </svg>`,
+
+    Car: `<svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+      <rect width="400" height="180" fill="#eef3fb"/>
+      <rect x="0" y="140" width="400" height="40" fill="#cdd6e0"/>
+      <rect x="0" y="155" width="400" height="4" fill="#ffffff" opacity="0.6"/>
+      <rect x="80" y="90" width="220" height="40" rx="10" fill="#2f9e8f"/>
+      <path d="M110 90 L140 60 L240 60 L270 90 Z" fill="#2f9e8f"/>
+      <rect x="148" y="68" width="40" height="22" fill="#cfe8e3"/>
+      <rect x="196" y="68" width="40" height="22" fill="#cfe8e3"/>
+      <circle cx="130" cy="132" r="18" fill="#1f2937"/>
+      <circle cx="130" cy="132" r="7" fill="#cdd6e0"/>
+      <circle cx="250" cy="132" r="18" fill="#1f2937"/>
+      <circle cx="250" cy="132" r="7" fill="#cdd6e0"/>
+      <rect x="285" y="100" width="14" height="10" rx="2" fill="#fdd35a"/>
+      <rect x="305" y="55" width="50" height="35" rx="4" fill="#ffffff" stroke="#c7d6ec" stroke-width="2"/>
+      <text x="330" y="78" text-anchor="middle" font-size="16" font-weight="700" fill="#22756a" font-family="Verdana, sans-serif">$</text>
+    </svg>`,
+
+    Insurance: `<svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+      <rect width="400" height="180" fill="#eef2f1"/>
+      <rect x="0" y="150" width="400" height="30" fill="#d8e3de"/>
+      <path d="M200 40 C260 50 290 90 290 90 L110 90 C110 90 140 50 200 40 Z" fill="#2f9e8f"/>
+      <rect x="195" y="90" width="10" height="50" fill="#22756a"/>
+      <path d="M195 140 C190 150 200 155 205 145" fill="none" stroke="#22756a" stroke-width="4" stroke-linecap="round"/>
+      <rect x="120" y="100" width="60" height="50" rx="4" fill="#ffffff" stroke="#d9d4c6" stroke-width="2"/>
+      <polygon points="115,100 150,75 185,100" fill="#d9663b"/>
+      <rect x="240" y="95" width="70" height="40" rx="8" fill="#1f2937"/>
+      <path d="M252 90 L252 100 L268 100 L268 90" fill="none" stroke="#1f2937" stroke-width="6"/>
+      <circle cx="260" cy="115" r="3" fill="#fdd35a"/>
+    </svg>`,
+
+    "Side Job": `<svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+      <rect width="400" height="180" fill="#eef3fb"/>
+      <rect x="0" y="150" width="400" height="30" fill="#dbe6f5"/>
+      <rect x="90" y="110" width="140" height="10" rx="2" fill="#1f2937"/>
+      <polygon points="110,110 210,110 195,70 125,70" fill="#cfe8e3" stroke="#2f9e8f" stroke-width="2"/>
+      <rect x="150" y="58" width="20" height="14" rx="2" fill="#2f9e8f"/>
+      <circle cx="290" cy="80" r="34" fill="#ffffff" stroke="#2f9e8f" stroke-width="4"/>
+      <line x1="290" y1="80" x2="290" y2="60" stroke="#22756a" stroke-width="3" stroke-linecap="round"/>
+      <line x1="290" y1="80" x2="305" y2="88" stroke="#22756a" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="290" cy="80" r="3" fill="#22756a"/>
+      <circle cx="60" cy="60" r="20" fill="#fdd35a"/>
+      <text x="60" y="67" text-anchor="middle" font-size="16" font-weight="700" fill="#8a6a10" font-family="Verdana, sans-serif">+$</text>
+    </svg>`,
+
+    Expenses: `<svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+      <rect width="400" height="180" fill="#eef2f1"/>
+      <rect x="0" y="150" width="400" height="30" fill="#d8e3de"/>
+      <rect x="100" y="80" width="80" height="80" rx="4" fill="#d9663b"/>
+      <path d="M120 80 C120 65 160 65 160 80" fill="none" stroke="#b8512c" stroke-width="6"/>
+      <rect x="210" y="70" width="70" height="90" rx="4" fill="#2f9e8f"/>
+      <path d="M228 70 C228 55 262 55 262 70" fill="none" stroke="#22756a" stroke-width="6"/>
+      <rect x="300" y="95" width="60" height="65" fill="#ffffff" stroke="#d9d4c6" stroke-width="2"/>
+      <line x1="310" y1="108" x2="350" y2="108" stroke="#d9d4c6" stroke-width="3"/>
+      <line x1="310" y1="120" x2="350" y2="120" stroke="#d9d4c6" stroke-width="3"/>
+      <line x1="310" y1="132" x2="350" y2="132" stroke="#d9d4c6" stroke-width="3"/>
+      <line x1="310" y1="146" x2="335" y2="146" stroke="#d9663b" stroke-width="4"/>
+    </svg>`
+  };
+
+  const twistIllustrations = {
+    "Home repair": `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <rect width="120" height="120" rx="12" fill="#3a2a22"/>
+      <rect x="42" y="30" width="36" height="60" rx="4" fill="#2f9e8f"/>
+      <rect x="50" y="22" width="20" height="10" rx="2" fill="#22756a"/>
+      <path d="M52 50 L68 50 L60 64 L68 64 L52 80" fill="none" stroke="#fdd35a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="78" y="68" width="22" height="8" rx="3" fill="#d9663b" transform="rotate(35 89 72)"/>
+      <circle cx="80" cy="80" r="6" fill="none" stroke="#d9663b" stroke-width="4"/>
+    </svg>`,
+
+    "Car trouble": `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <rect width="120" height="120" rx="12" fill="#3a2a22"/>
+      <rect x="25" y="60" width="70" height="22" rx="6" fill="#d9663b"/>
+      <path d="M35 60 L48 42 L82 42 L95 60 Z" fill="#d9663b"/>
+      <rect x="50" y="46" width="14" height="10" fill="#f5d9cc"/>
+      <circle cx="42" cy="84" r="8" fill="#1f2937"/>
+      <circle cx="78" cy="84" r="8" fill="#1f2937"/>
+      <rect x="78" y="22" width="6" height="18" fill="#cdd6e0" transform="rotate(40 81 31)"/>
+      <rect x="70" y="28" width="22" height="6" fill="#cdd6e0" transform="rotate(40 81 31)"/>
+    </svg>`,
+
+    "Birthday gift": `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <rect width="120" height="120" rx="12" fill="#2a3a4a"/>
+      <rect x="35" y="50" width="50" height="40" fill="#2f9e8f"/>
+      <rect x="35" y="40" width="50" height="12" fill="#22756a"/>
+      <rect x="55" y="40" width="10" height="50" fill="#fdd35a"/>
+      <circle cx="48" cy="34" r="8" fill="#fdd35a"/>
+      <circle cx="72" cy="34" r="8" fill="#fdd35a"/>
+    </svg>`,
+
+    "Medical bill": `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <rect width="120" height="120" rx="12" fill="#3a2a2e"/>
+      <rect x="40" y="30" width="40" height="60" rx="4" fill="#ffffff"/>
+      <rect x="52" y="42" width="16" height="6" fill="#d9663b"/>
+      <rect x="57" y="37" width="6" height="16" fill="#d9663b"/>
+      <line x1="48" y1="64" x2="72" y2="64" stroke="#cdd6e0" stroke-width="3"/>
+      <line x1="48" y1="74" x2="72" y2="74" stroke="#cdd6e0" stroke-width="3"/>
+    </svg>`,
+
+    "Parking ticket": `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <rect width="120" height="120" rx="12" fill="#2a3a4a"/>
+      <rect x="20" y="65" width="80" height="24" rx="6" fill="#2f9e8f"/>
+      <path d="M30 65 L42 48 L78 48 L90 65 Z" fill="#2f9e8f"/>
+      <rect x="50" y="20" width="40" height="36" rx="2" fill="#fdd35a" transform="rotate(8 70 38)"/>
+      <line x1="56" y1="32" x2="84" y2="32" stroke="#8a6a10" stroke-width="3" transform="rotate(8 70 38)"/>
+      <line x1="56" y1="42" x2="78" y2="42" stroke="#8a6a10" stroke-width="3" transform="rotate(8 70 38)"/>
+    </svg>`,
+
+    "Work bonus": `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <rect width="120" height="120" rx="12" fill="#1b3a36"/>
+      <polygon points="60,25 70,48 95,48 75,63 83,88 60,73 37,88 45,63 25,48 50,48" fill="#fdd35a"/>
+      <text x="60" y="64" text-anchor="middle" font-size="16" font-weight="700" fill="#8a6a10" font-family="Verdana, sans-serif">$</text>
+    </svg>`,
+
+    "Found money": `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <rect width="120" height="120" rx="12" fill="#2a3a4a"/>
+      <circle cx="60" cy="60" r="32" fill="#fdd35a"/>
+      <circle cx="60" cy="60" r="24" fill="none" stroke="#8a6a10" stroke-width="2"/>
+      <text x="60" y="69" text-anchor="middle" font-size="22" font-weight="700" fill="#8a6a10" font-family="Verdana, sans-serif">$</text>
+    </svg>`,
+
+    "Phone repair": `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <rect width="120" height="120" rx="12" fill="#3a2a22"/>
+      <rect x="42" y="22" width="36" height="76" rx="6" fill="#1f2937"/>
+      <rect x="46" y="30" width="28" height="56" fill="#cfe8e3"/>
+      <path d="M50 30 L65 50 L55 60 L70 86" fill="none" stroke="#d9663b" stroke-width="3"/>
+    </svg>`,
+
+    "Vet visit": `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <rect width="120" height="120" rx="12" fill="#2a3a4a"/>
+      <circle cx="60" cy="62" r="22" fill="#d9663b"/>
+      <circle cx="46" cy="42" r="8" fill="#d9663b"/>
+      <circle cx="74" cy="42" r="8" fill="#d9663b"/>
+      <circle cx="38" cy="58" r="7" fill="#d9663b"/>
+      <circle cx="82" cy="58" r="7" fill="#d9663b"/>
+      <rect x="53" y="52" width="14" height="4" fill="#2a3a4a"/>
+      <rect x="58" y="47" width="4" height="14" fill="#2a3a4a"/>
+    </svg>`,
+
+    "Late fee": `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <rect width="120" height="120" rx="12" fill="#3a2a22"/>
+      <rect x="35" y="32" width="50" height="56" rx="4" fill="#ffffff"/>
+      <rect x="35" y="32" width="50" height="14" rx="4" fill="#d9663b"/>
+      <rect x="44" y="24" width="6" height="14" rx="2" fill="#1f2937"/>
+      <rect x="70" y="24" width="6" height="14" rx="2" fill="#1f2937"/>
+      <text x="60" y="76" text-anchor="middle" font-size="28" font-weight="700" fill="#d9663b" font-family="Verdana, sans-serif">!</text>
+    </svg>`
+  };
+
+</script>
+<script>
+  const categories = [
+    {
+      type: "category",
+      name: "Job",
+      icon: "&#128188;",
+      sign: "positive",
+      scenario: "Your first big decision: what job will you start with? Your salary becomes your monthly income, the foundation of your budget. Higher pay often means more responsibility or more schooling required. Choose the path that fits the life you're imagining.",
+      options: [
+        { title: "Retail associate", desc: "Entry-level job at a local store. Flexible hours, easy to get started.", amount: 2437.50 },
+        { title: "Office assistant", desc: "Full-time desk job with steady hours and basic benefits.", amount: 2864.25 },
+        { title: "Skilled trade apprentice", desc: "Electrician's apprentice. Hands-on work with room to grow.", amount: 3215.80 },
+        { title: "Healthcare technician", desc: "Requires a short certification program, but pays well.", amount: 3672.40 },
+        { title: "Software support specialist", desc: "Tech job requiring an associate's degree. Higher pay, more demand.", amount: 4218.75 }
+      ]
+    },
+    {
+      type: "category",
+      name: "House",
+      icon: "&#127968;",
+      sign: "negative",
+      scenario: "Time to find a place to live! Your housing cost is one of your biggest monthly expenses. A smaller, simpler place costs less but might mean less space or fewer amenities. A bigger place costs more but offers more comfort.",
+      options: [
+        { title: "Shared apartment", desc: "Splitting a 2-bedroom apartment with a roommate.", amount: -647.50 },
+        { title: "Studio apartment", desc: "Small apartment, just enough space for one person.", amount: -895.25 },
+        { title: "One-bedroom apartment", desc: "Your own space with a separate bedroom.", amount: -1148.60 },
+        { title: "Townhouse rental", desc: "More space, a small yard, shared walls with neighbors.", amount: -1452.75 },
+        { title: "Small house", desc: "A starter home with a yard and extra room.", amount: -1796.40 }
+      ]
+    },
+    {
+      type: "category",
+      name: "Car",
+      icon: "&#128663;",
+      sign: "negative",
+      scenario: "You need transportation to get to work. Will you go with something affordable and basic, or splurge on something newer and more reliable? Remember, this is a monthly payment, not the total price.",
+      options: [
+        { title: "Older used car", desc: "10+ year old sedan. Gets you there, but it's seen some miles.", amount: -148.25 },
+        { title: "Reliable used car", desc: "5 year old car with low monthly payments.", amount: -276.50 },
+        { title: "Newer used car", desc: "2 to 3 year old car, still under some warranty.", amount: -382.75 },
+        { title: "New economy car", desc: "Brand new, fuel efficient, basic model.", amount: -478.90 },
+        { title: "New SUV or truck", desc: "Brand new, bigger vehicle with more features.", amount: -652.35 }
+      ]
+    },
+    {
+      type: "category",
+      name: "Insurance",
+      icon: "&#128737;",
+      sign: "negative",
+      scenario: "Insurance protects you financially if something goes wrong, a car accident, a break-in, or a medical emergency. It's required for your car and strongly recommended for your home and health. The more coverage, the higher the monthly cost.",
+      options: [
+        { title: "Basic auto only", desc: "Minimum coverage required by law for your car.", amount: -118.60 },
+        { title: "Auto + renters", desc: "Covers your car and your belongings at home.", amount: -182.45 },
+        { title: "Auto + health (basic plan)", desc: "Adds a basic health insurance plan.", amount: -257.80 },
+        { title: "Full coverage auto + renters + health", desc: "Solid protection across the board.", amount: -338.25 },
+        { title: "Premium full coverage bundle", desc: "Top-tier coverage with low deductibles.", amount: -403.90 }
+      ]
+    },
+    {
+      type: "category",
+      name: "Side Job",
+      icon: "&#128176;",
+      sign: "positive",
+      scenario: "Want some extra cash each month? You could pick up a side job in your free time, or decide your main job and free time are enough for now. Side jobs add to your monthly income, but take extra time and energy.",
+      options: [
+        { title: "No side job", desc: "You decide to focus on your main job and free time.", amount: 0 },
+        { title: "Pet sitting", desc: "A few hours a week watching neighbors' pets.", amount: 147.50 },
+        { title: "Weekend delivery driver", desc: "Delivering food or packages on weekends.", amount: 318.25 },
+        { title: "Freelance work", desc: "Using a skill (design, tutoring, writing) for extra clients.", amount: 452.80 },
+        { title: "Part-time second job", desc: "A consistent part-time job a few evenings a week.", amount: 596.40 }
+      ]
+    },
+    {
+      type: "category",
+      name: "Expenses",
+      icon: "&#128717;",
+      sign: "negative",
+      scenario: "Every month there are everyday costs: groceries, your phone bill, streaming subscriptions, gas, and going out with friends. How you manage these regular expenses makes a big difference in your monthly balance.",
+      options: [
+        { title: "Bare bones budget", desc: "Groceries and phone only. No subscriptions, rarely eat out.", amount: -198.50 },
+        { title: "Modest spending", desc: "Groceries, phone, one streaming service, occasional takeout.", amount: -317.25 },
+        { title: "Comfortable spending", desc: "Groceries, phone, a couple subscriptions, eating out weekly.", amount: -403.60 },
+        { title: "Social spender", desc: "Frequent takeout, multiple subscriptions, regular outings with friends.", amount: -476.85 },
+        { title: "High spender", desc: "Premium subscriptions, frequent dining out, lots of shopping.", amount: -548.20 }
+      ]
+    }
+  ];
+
+  // Pool of possible twist events. We'll randomly select 2-3 and insert them
+  // at random points between categories (not before the first category).
+  const twistPool = [
+    { name: "Home repair", icon: "&#128295;", desc: "The water heater at your place stops working. You have to pay to get it fixed right away.", amount: -385.60 },
+    { name: "Car trouble", icon: "&#128295;", desc: "Your car starts making a strange noise. The mechanic says it needs a new part right away.", amount: -418.75 },
+    { name: "Birthday gift", icon: "&#127873;", desc: "It's your birthday! A family member sends you a generous gift.", amount: 200.00 },
+    { name: "Medical bill", icon: "&#127973;", desc: "You twisted your ankle and had to visit urgent care. The bill arrives after insurance.", amount: -273.40 },
+    { name: "Parking ticket", icon: "&#128268;", desc: "You parked in the wrong spot and came back to find a ticket on your windshield.", amount: -75.00 },
+    { name: "Work bonus", icon: "&#127942;", desc: "Your manager was impressed with your work this quarter and surprises you with a bonus.", amount: 498.25 },
+    { name: "Found money", icon: "&#129689;", desc: "While cleaning out an old jacket, you find cash you forgot was in the pocket.", amount: 62.50 },
+    { name: "Phone repair", icon: "&#128241;", desc: "You dropped your phone and the screen cracked. Time for a repair.", amount: -149.99 },
+    { name: "Vet visit", icon: "&#128062;", desc: "Your pet isn't feeling well and needs to see the vet. The visit and medicine add up fast.", amount: -212.30 },
+    { name: "Late fee", icon: "&#128197;", desc: "You forgot to pay one of your bills on time, and now there's a late fee added on.", amount: -45.00 }
+  ];
+
+  // Build the full sequence: 6 categories with 2-3 twists randomly placed
+  // between them (never before category 1).
+  function buildSequence() {
+    const seq = categories.map(c => ({...c}));
+    const numTwists = Math.floor(Math.random() * 2) + 2; // 2 or 3
+    const shuffledTwists = [...twistPool].sort(() => Math.random() - 0.5).slice(0, numTwists);
+
+    // possible insertion points: after category index 0..4 (i.e., between
+    // categories), giving slots 1 through 5 in the final array before insertion
+    const insertPositions = [];
+    while (insertPositions.length < numTwists) {
+      const pos = Math.floor(Math.random() * (categories.length - 1)) + 1; // 1..5
+      if (!insertPositions.includes(pos)) insertPositions.push(pos);
+    }
+    insertPositions.sort((a, b) => b - a); // insert from the back so indices stay valid
+
+    insertPositions.forEach((pos, i) => {
+      const twist = shuffledTwists[i];
+      seq.splice(pos, 0, {
+        type: "twist",
+        name: twist.name,
+        icon: twist.icon,
+        scenario: twist.desc,
+        amount: twist.amount
+      });
+    });
+
+    return seq;
+  }
+
+  let sequence = buildSequence();
+  let currentStep = 0;
+  let balance = 0;
+  let selections = []; // { stepIndex, label, amount }
+  let selectedOptionIndex = null;
+
+  // ============ RENDERING ============
+
+  function formatMoney(n) {
+    const rounded = Math.round(n * 100) / 100;
+    const sign = rounded < 0 ? "-" : "";
+    return sign + "$" + Math.abs(rounded).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function balanceClass(n) {
+    if (n > 0) return "positive";
+    if (n < 0) return "negative";
+    return "zero";
+  }
+
+  function renderProgress() {
+    const track = document.getElementById("progressTrack");
+    track.innerHTML = "";
+    sequence.forEach((item, i) => {
+      const step = document.createElement("div");
+      step.className = "progress-step";
+      if (i < currentStep) step.classList.add("done");
+      if (i === currentStep) step.classList.add("active");
+      track.appendChild(step);
+    });
+  }
+
+  function renderDynamicScreens() {
+    const container = document.getElementById("dynamicScreens");
+    container.innerHTML = "";
+
+    sequence.forEach((item, index) => {
+      const screen = document.createElement("div");
+      screen.className = "screen";
+      screen.dataset.screen = "step-" + index;
+
+      if (item.type === "category") {
+        screen.innerHTML = renderCategoryScreen(item, index);
+      } else {
+        screen.innerHTML = renderTwistScreen(item, index);
+      }
+      container.appendChild(screen);
+    });
+  }
+
+  function renderCategoryScreen(item, index) {
+    const optionsHtml = item.options.map((opt, i) => {
+      const amtClass = opt.amount >= 0 ? "positive" : "negative";
+      const amtText = formatMoney(opt.amount);
+      const display = opt.amount > 0 ? "+" + amtText : amtText;
+      return `
+        <div class="option-card" data-option-index="${i}" onclick="selectOption(${index}, ${i})">
+          <div class="option-title">${opt.title}</div>
+          <div class="option-desc">${opt.desc}</div>
+          <div class="option-amount ${amtClass}">${display}/month</div>
+        </div>`;
+    }).join("");
+
+    const illustration = illustrations[item.name] || "";
+
+    return `
+      <div class="illustration-banner">${illustration}</div>
+      <div class="category-header">
+        <div class="category-icon">${item.icon}</div>
+        <div>
+          <div class="step-label">Step ${index + 1} of ${sequence.length}</div>
+          <h2>${item.name}</h2>
+        </div>
+      </div>
+      <div class="scenario-box">${item.scenario}</div>
+      <div class="options-grid">${optionsHtml}</div>
+      <div class="math-feedback" id="feedback-${index}"></div>
+      <div class="nav-row">
+        <button class="btn btn-dark" onclick="goToStep(${index - 1})">Back</button>
+        <button class="btn btn-primary" id="next-${index}" onclick="goToStep(${index + 1})" disabled>Next</button>
+      </div>
+    `;
+  }
+
+  function renderTwistScreen(item, index) {
+    const amtClass = item.amount >= 0 ? "positive" : "negative";
+    const display = item.amount > 0 ? "+" + formatMoney(item.amount) : formatMoney(item.amount);
+    const illustration = twistIllustrations[item.name] || "";
+
+    return `
+      <div class="twist-card">
+        <div class="twist-icon-banner">${illustration}</div>
+        <span class="twist-pill">LIFE TWIST</span>
+        <h2>${item.name}</h2>
+        <p>${item.scenario}</p>
+        <div class="twist-amount ${amtClass}">${display}</div>
+      </div>
+      <div class="math-feedback show" id="feedback-${index}">
+        <div class="record-note">Write your equation for this event on your recording sheet, then calculate your new balance.</div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-dark" onclick="goToStep(${index - 1})">Back</button>
+        <button class="btn btn-primary" onclick="confirmTwistAndAdvance(${index})">Next</button>
+      </div>
+    `;
+  }
+
+  // ============ INTERACTION ============
+
+  function selectOption(stepIndex, optionIndex) {
+    const item = sequence[stepIndex];
+    const opt = item.options[optionIndex];
+
+    // visual selection state
+    const screen = document.querySelector(`[data-screen="step-${stepIndex}"]`);
+    screen.querySelectorAll(".option-card").forEach(card => card.classList.remove("selected"));
+    screen.querySelector(`[data-option-index="${optionIndex}"]`).classList.add("selected");
+
+    // remove previous selection for this step from `selections`, if any
+    selections = selections.filter(s => s.stepIndex !== stepIndex);
+
+    selections.push({ stepIndex, label: `${item.name}: ${opt.title}`, amount: opt.amount });
+    recalcBalance();
+
+    // show recording reminder (no equation/answer given away)
+    const fb = document.getElementById(`feedback-${stepIndex}`);
+    fb.innerHTML = `<div class="record-note">Write your equation for ${item.name} on your recording sheet, then calculate your new balance.</div>`;
+    fb.classList.add("show");
+
+    // enable next
+    document.getElementById(`next-${stepIndex}`).disabled = false;
+  }
+
+  function confirmTwistAndAdvance(stepIndex) {
+    const item = sequence[stepIndex];
+
+    // only add to selections/balance once
+    if (!selections.find(s => s.stepIndex === stepIndex)) {
+      selections.push({ stepIndex, label: `Twist: ${item.name}`, amount: item.amount });
+      recalcBalance();
+    }
+
+    goToStep(stepIndex + 1);
+  }
+
+  function recalcBalance() {
+    const sum = selections.reduce((acc, s) => acc + s.amount, 0);
+    balance = Math.round(sum * 100) / 100;
+  }
+
+  function goToStep(stepIndex) {
+    currentStep = stepIndex;
+
+    // hide all screens
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+
+    if (stepIndex < 0) {
+      document.querySelector('[data-screen="welcome"]').classList.add("active");
+      renderProgressForWelcome();
+      return;
+    }
+
+    if (stepIndex >= sequence.length) {
+      showFinalScreen();
+      return;
+    }
+
+    document.querySelector(`[data-screen="step-${stepIndex}"]`).classList.add("active");
+    renderProgress();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderProgressForWelcome() {
+    const track = document.getElementById("progressTrack");
+    track.innerHTML = "";
+    sequence.forEach(() => {
+      const step = document.createElement("div");
+      step.className = "progress-step";
+      track.appendChild(step);
+    });
+  }
+
+  function showFinalScreen() {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.querySelector('[data-screen="final"]').classList.add("active");
+
+    const finalBalEl = document.getElementById("finalBalance");
+    finalBalEl.textContent = formatMoney(balance);
+    finalBalEl.className = "final-balance " + balanceClass(balance);
+
+    const statusEl = document.getElementById("finalStatus");
+    if (balance > 0) {
+      statusEl.textContent = "You ended the month in the positive!";
+    } else if (balance < 0) {
+      statusEl.textContent = "You ended the month in the negative.";
+    } else {
+      statusEl.textContent = "You broke even exactly.";
+    }
+
+    // progress track all done
+    const track = document.getElementById("progressTrack");
+    track.innerHTML = "";
+    sequence.forEach(() => {
+      const step = document.createElement("div");
+      step.className = "progress-step done";
+      track.appendChild(step);
+    });
+
+    // summary table
+    const body = document.getElementById("summaryBody");
+    body.innerHTML = "";
+    selections
+      .sort((a, b) => a.stepIndex - b.stepIndex)
+      .forEach((s, i) => {
+        const tr = document.createElement("tr");
+        const amtClass = s.amount >= 0 ? "amt-pos" : "amt-neg";
+        const display = s.amount > 0 ? "+" + formatMoney(s.amount) : formatMoney(s.amount);
+        tr.innerHTML = `<td>${i + 1}</td><td>${s.label}</td><td class="${amtClass}">${display}</td>`;
+        body.appendChild(tr);
+      });
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function restartChallenge() {
+    sequence = buildSequence();
+    currentStep = 0;
+    balance = 0;
+    selections = [];
+    renderDynamicScreens();
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.querySelector('[data-screen="welcome"]').classList.add("active");
+    renderProgressForWelcome();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // ============ INIT ============
+  renderDynamicScreens();
+  renderProgressForWelcome();
+</script>
+
+</body>
+</html>
